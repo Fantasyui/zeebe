@@ -32,7 +32,7 @@ public class JwtAuthorizationDecoder
   private String issuer = "zeebe-gateway";
   private String audience = "zeebe-broker";
   private String subject = "Authorization";
-  private Algorithm signingAlgorithm = Algorithm.none();
+  private Algorithm signingAlgorithm;
   private final Set<String> claims = new HashSet<>();
   private String jwtToken;
 
@@ -74,6 +74,11 @@ public class JwtAuthorizationDecoder
    */
   @Override
   public DecodedJWT build() {
+    if (signingAlgorithm == null) {
+      throw new UnrecoverableException(
+          "No signing algorithm configured for JWT verification. "
+              + "Call withSigningAlgorithm() before build().");
+    }
     final Verification verificationBuilder =
         JWT.require(signingAlgorithm)
             .withIssuer(issuer)

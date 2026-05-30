@@ -97,8 +97,9 @@ final class RestClientFactory {
     }
 
     if (allowAllSelfSignedCertificates) {
-      // This code makes it so ALL self-signed certificates are accepted. This is meant for testing
-      // purposes only.
+      log.warn(
+          "TLS certificate verification is disabled — ALL certificates will be trusted. "
+              + "This should NEVER be used in production.");
       try {
         final var sslContext =
             SSLContextBuilder.create().loadTrustMaterial(null, new TrustAllStrategy()).build();
