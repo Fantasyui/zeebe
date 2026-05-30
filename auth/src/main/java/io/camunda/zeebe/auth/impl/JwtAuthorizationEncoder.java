@@ -27,7 +27,7 @@ public class JwtAuthorizationEncoder
   private String issuer = "zeebe-gateway";
   private String audience = "zeebe-broker";
   private String subject = "Authorization";
-  private Algorithm signingAlgorithm = Algorithm.none();
+  private Algorithm signingAlgorithm;
   private final Map<String, Object> claims = new HashMap<>();
 
   public JwtAuthorizationEncoder() {}
@@ -58,6 +58,11 @@ public class JwtAuthorizationEncoder
 
   @Override
   public String build() {
+    if (signingAlgorithm == null) {
+      throw new UnrecoverableException(
+          "No signing algorithm configured for JWT encoding. "
+              + "Call withSigningAlgorithm() before build().");
+    }
     try {
       return JWT.create()
           .withIssuer(issuer)

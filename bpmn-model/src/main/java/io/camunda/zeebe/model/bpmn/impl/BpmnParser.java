@@ -54,6 +54,16 @@ public class BpmnParser extends AbstractModelParser {
         JAXP_SCHEMA_SOURCE,
         ReflectUtil.getResource(BPMN_20_SCHEMA_LOCATION, BpmnParser.class.getClassLoader())
             .toString());
+    try {
+      dbf.setFeature("http://apache.org/xml/features/disallow-doctype-decl", true);
+      dbf.setFeature("http://xml.org/sax/features/external-general-entities", false);
+      dbf.setFeature("http://xml.org/sax/features/external-parameter-entities", false);
+      dbf.setFeature("http://apache.org/xml/features/nonvalidating/load-external-dtd", false);
+      dbf.setXIncludeAware(false);
+      dbf.setExpandEntityReferences(false);
+    } catch (final javax.xml.parsers.ParserConfigurationException e) {
+      throw new RuntimeException("Failed to configure XXE protections", e);
+    }
     super.configureFactory(dbf);
   }
 

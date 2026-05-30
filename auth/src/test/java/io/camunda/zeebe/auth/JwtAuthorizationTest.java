@@ -31,7 +31,8 @@ public class JwtAuthorizationTest {
   @Test
   public void shouldEncodeJwtTokenWithDefaultClaims() {
     // when
-    final AuthorizationEncoder encoder = Authorization.jwtEncoder();
+    final AuthorizationEncoder encoder =
+        Authorization.jwtEncoder().withSigningAlgorithm(Algorithm.none());
     final String jwtToken = encoder.encode();
 
     // then
@@ -47,6 +48,7 @@ public class JwtAuthorizationTest {
     // when
     final AuthorizationEncoder encoder =
         Authorization.jwtEncoder()
+            .withSigningAlgorithm(Algorithm.none())
             .withClaim(JwtAuthorizationEncoder.AUTHORIZED_TENANTS_CLAIM, authorizedTenants);
     final String jwtToken = encoder.encode();
 
@@ -72,7 +74,8 @@ public class JwtAuthorizationTest {
             .sign(Algorithm.none());
 
     // when
-    final JwtAuthorizationDecoder decoder = Authorization.jwtDecoder(jwtToken);
+    final JwtAuthorizationDecoder decoder =
+        Authorization.jwtDecoder(jwtToken).withSigningAlgorithm(Algorithm.none());
     final Map<String, Claim> claims = decoder.decode();
 
     // then
@@ -94,6 +97,7 @@ public class JwtAuthorizationTest {
     // when
     final JwtAuthorizationDecoder decoder =
         Authorization.jwtDecoder(jwtToken)
+            .withSigningAlgorithm(Algorithm.none())
             .withClaim(JwtAuthorizationEncoder.AUTHORIZED_TENANTS_CLAIM);
     final Map<String, Claim> claims = decoder.decode();
 
@@ -117,6 +121,7 @@ public class JwtAuthorizationTest {
     // when
     final JwtAuthorizationDecoder decoder =
         Authorization.jwtDecoder(jwtToken)
+            .withSigningAlgorithm(Algorithm.none())
             .withClaim(JwtAuthorizationEncoder.AUTHORIZED_TENANTS_CLAIM);
 
     // then
@@ -132,7 +137,8 @@ public class JwtAuthorizationTest {
     final String invalidJwtToken = "invalid.jwt.token";
 
     // when
-    final JwtAuthorizationDecoder decoder = Authorization.jwtDecoder(invalidJwtToken);
+    final JwtAuthorizationDecoder decoder =
+        Authorization.jwtDecoder(invalidJwtToken).withSigningAlgorithm(Algorithm.none());
 
     // then
     assertThatThrownBy(() -> decoder.decode())
@@ -145,7 +151,9 @@ public class JwtAuthorizationTest {
   public void shouldFailJwtTokenDecodingWithoutJwtToken() {
     // when
     final JwtAuthorizationDecoder decoder =
-        Authorization.jwtDecoder(null).withClaim(JwtAuthorizationEncoder.AUTHORIZED_TENANTS_CLAIM);
+        Authorization.jwtDecoder(null)
+            .withSigningAlgorithm(Algorithm.none())
+            .withClaim(JwtAuthorizationEncoder.AUTHORIZED_TENANTS_CLAIM);
 
     // then
     assertThatThrownBy(() -> decoder.decode())
